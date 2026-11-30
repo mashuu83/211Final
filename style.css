@@ -121,6 +121,15 @@
     text-shadow: 2px 2px #ff00ff;
 }
 
+.demoscene-embed {
+    display: block;
+    width: 100%;
+    height: min(75vh, 760px);
+    min-height: 420px;
+    border: 2px ridge #d6d6d6;
+    background: #252525;
+}
+
 .collection-intro {
     margin-bottom: 24px;
 }
