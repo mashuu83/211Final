@@ -1,7 +1,45 @@
-body {
-    background-color: #e1ffad;
-    display: grid;
-    height: 100vh;
-    margin: auto;
-    place-items: center;
+.homepage {
+    background-image: url("assets/bg/bgtile1.png");
+    background-repeat: repeat;
+}
+
+.banner {
+    overflow: hidden;
+    width: 100%;
+    border: 3px ridge #d6d6d6;
+    background: #000080;
+    color: #ffff00;
+    font-family: "Courier New", monospace;
+    font-size: 24px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.banner span {
+    display: inline-block;
+    min-width: 100%;
+    padding: 10px 0;
+    text-align: center;
+    animation: scroll-banner 18s linear infinite;
+}
+
+.banner:hover span {
+    animation-play-state: paused;
+}
+
+@keyframes scroll-banner {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .banner span {
+        transform: none;
+        animation: none;
+    }
 }
