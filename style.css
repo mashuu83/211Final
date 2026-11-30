@@ -8,6 +8,26 @@
     background-repeat: repeat;
 }
 
+.hopescroll-page {
+    background-image: url("assets/bg/bgtile3.png");
+    background-repeat: repeat;
+}
+
+.webring-page {
+    background-image: url("assets/bg/bgtile4.png");
+    background-repeat: repeat;
+}
+
+.demoscene-page {
+    background-image: url("assets/bg/bgtile5.png");
+    background-repeat: repeat;
+}
+
+.webcrawling-page {
+    background-image: url("assets/bg/bgtile6.png");
+    background-repeat: repeat;
+}
+
 .home-content,
 .collection-content,
 .retro-page-content {
