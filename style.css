@@ -9,12 +9,20 @@
 }
 
 .home-content,
-.collection-content {
+.collection-content,
+.retro-page-content {
     box-sizing: border-box;
     max-width: 1000px;
     margin: 32px auto;
     padding: 20px;
     text-align: center;
+}
+
+.home-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
 }
 
 .retro-link {
@@ -37,7 +45,8 @@
     color: #ffffff;
 }
 
-.collection-content {
+.collection-content,
+.retro-page-content {
     border: 4px ridge #d6d6d6;
     background: #000080;
     color: #ffffff;
@@ -48,7 +57,8 @@
     font-size: 14px;
 }
 
-.collection-content h1 {
+.collection-content h1,
+.retro-page-content h1 {
     color: #ffff00;
     text-shadow: 2px 2px #ff00ff;
 }
