@@ -33,15 +33,17 @@ const CONFIG = {
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motionScale = reduceMotion ? 0.4 : 1;
+const PIXEL_SCALE = 4;
 
 // renderer, scene, camera
 const canvas = document.getElementById("canvas");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(1);
 // Neutral keeps the brand colours close to their SVG fills
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+const outlineMaterial = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -77,7 +79,7 @@ const clumpRadius = () => avgRadius * 0.85 * Math.cbrt(CONFIG.count);
 function frame() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  renderer.setSize(w, h, false);
+  renderer.setSize(Math.max(1, Math.floor(w / PIXEL_SCALE)), Math.max(1, Math.floor(h / PIXEL_SCALE)), false);
   camera.aspect = w / h;
 
   const r = clumpRadius();
@@ -210,6 +212,9 @@ function spawnOne() {
     angvel,
   });
   const mesh = new THREE.Mesh(icon.geometry, icon.material);
+  const outline = new THREE.Mesh(icon.geometry, outlineMaterial);
+  outline.scale.setScalar(1.06);
+  mesh.add(outline);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.name = icon.name;
