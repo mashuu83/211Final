@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iridescent Swirl</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+    <canvas id="glCanvas"></canvas>
+    <div class="vignette-overlay"></div>
+
+    <div class="hud-layer" id="hudLayer">
+        <div class="hud-top">
+            <div class="title-card">
+                <div class="title-eyebrow">
+                    <div class="title-eyebrow-left">
+                        <span>• &Toc presents Experiment #1 • WebGL 2.0</span>
+                    </div>
+                    <span class="telemetry-pill" id="telemetryPill">— FPS</span>
+                </div>
+                <h1 class="main-title">Iridescent Swirl</h1>
+                <p class="subtitle">Abstract and fluid texture that evokes a liquid in motion, reminiscent of oil paint or ink mixing in water.</p>
+                <p class="subtitle-1">• Press 1, 2, or 3 to change the look.</p>
+                <p class="subtitle-1">• Drag, scroll, move the cursor, click.</p>
+                <p class="subtitle-1">• Press 'H' to hide/show the UI.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="fallbackMessage">
+        <div class="fallback-box">
+            <h2 id="fallbackTitle">WebGL2 Initialization</h2>
+            <p id="fallbackDesc">Checking your graphics acceleration...</p>
+            <pre id="fallbackLog"></pre>
+        </div>
+    </div>
+
+    <script id="vertex-shader" type="x-shader/x-vertex">#version 300 es
+precision highp float;
+
+out vec2 vUv;
+
+void main() {
+    float x = float((gl_VertexID & 1) << 2) - 1.0;
+    float y = float((gl_VertexID & 2) << 1) - 1.0;
+    vUv = vec2(x, y) * 0.5 + 0.5;
+    gl_Position = vec4(x, y, 0.0, 1.0);
+}
+</script>
+
+    <script id="fragment-shader" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2 uResolution;
+uniform highp float uTime;
+uniform vec2 uMouse;
+uniform vec2 uShockOrigin;
+uniform vec2 uCameraOrbit;
+uniform float uZoom;
+uniform float uShockTime;
+uniform vec3 uModeWeights;
+
+const float PI = 3.14159265359;
+const float TAU = 6.28318530718;
+
+const float TIME_WRAP = 3600.0;
+const float FINAL_FREQ = 1.35;
+const float GRAD_EPS = 0.03 / FINAL_FREQ;
+
+const vec2 ORBIT_SCALE = vec2(0.65, 0.65);
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 3; i++) {
+        v += amp * noise(p);
+        p = m * p * 2.03 + vec2(1.7, 9.2);
+        amp *= 0.5;
+    }
+    return v;
+}
+
+vec3 cosPalette(float t, vec3 a, vec3 b, vec3 c, vec3 d) {
+    return a + b * cos(TAU * (c * t + d));
+}
+
+vec2 screenToWorld(vec2 screenUv, float scale) {
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
+    vec2 uv = screenUv * vec2(aspect, 1.0);
+    return uv * scale + uCameraOrbit * ORBIT_SCALE;
+}
+
+vec2 applyDeformations(vec2 p, float scale) {
+    vec2 mouseWorld = screenToWorld(uMouse, scale);
+    vec2 toMouse = p - mouseWorld;
+    float distMouse = length(toMouse);
+    float swirl = exp(-distMouse * distMouse * 1.45) * 1.35;
+    p += vec2(-toMouse.y, toMouse.x) * swirl * 0.65 - toMouse * swirl * 0.18;
+
+    if (uShockTime >= 0.0 && uShockTime < 5.0) {
+        vec2 shockWorld = screenToWorld(uShockOrigin, scale);
+        vec2 toShock = p - shockWorld;
+        float distShock = length(toShock);
+        float waveR = uShockTime * 1.45;
+        float ring = exp(-pow((distShock - waveR) * 3.2, 2.0)) * exp(-uShockTime * 0.85);
+        p += normalize(toShock + 1e-4) * sin((distShock - waveR) * 18.0) * ring * 0.22;
+    }
+
+    return p;
+}
+
+float silkHeight(vec2 p, float t, float scale) {
+    p = applyDeformations(p, scale);
+
+    vec2 q = vec2(
+        fbm(p * 1.15 + vec2(0.0, t * 0.18)),
+        fbm(p * 1.15 + vec2(5.2, -t * 0.15))
+    );
+    vec2 r = vec2(
+        fbm(p * 1.65 + 3.4 * q + vec2(1.7, 9.2) + t * 0.22),
+        fbm(p * 1.65 + 3.4 * q + vec2(8.3, 2.8) - t * 0.19)
+    );
+    return fbm(p * FINAL_FREQ + 3.1 * r + t * 0.08);
+}
+
+float silkField(vec2 p, float t, float scale, out vec2 flowVec, out float filamentRidge, out float h) {
+    p = applyDeformations(p, scale);
+
+    vec2 q = vec2(
+        fbm(p * 1.15 + vec2(0.0, t * 0.18)),
+        fbm(p * 1.15 + vec2(5.2, -t * 0.15))
+    );
+    vec2 r = vec2(
+        fbm(p * 1.65 + 3.4 * q + vec2(1.7, 9.2) + t * 0.22),
+        fbm(p * 1.65 + 3.4 * q + vec2(8.3, 2.8) - t * 0.19)
+    );
+    flowVec = r;
+    h = fbm(p * FINAL_FREQ + 3.1 * r + t * 0.08);
+
+    float ridge1 = 1.0 - abs(sin((h * 4.5 + r.x * 2.2) * PI));
+    float ridge2 = 1.0 - abs(cos((r.y * 3.8 - q.x * 2.5) * PI));
+    filamentRidge = pow(clamp(ridge1 * ridge2, 0.0, 1.0), 5.0);
+
+    return h;
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / max(uResolution.y, 1.0);
+    float scale = clamp(uZoom * 0.62, 0.15, 8.4);
+    vec2 p = uv * scale + uCameraOrbit * ORBIT_SCALE;
+
+    float t = mod(uTime, TIME_WRAP) * 0.55;
+
+    vec2 flowVec;
+    float ridge;
+    float h;
+    silkField(p, t, scale, flowVec, ridge, h);
+
+    float hx = silkHeight(p + vec2(GRAD_EPS, 0.0), t, scale);
+    float hy = silkHeight(p + vec2(0.0, GRAD_EPS), t, scale);
+
+    vec3 normal = normalize(vec3((h - hx) / GRAD_EPS * 0.16, (h - hy) / GRAD_EPS * 0.16, 1.0));
+    vec3 viewDir = normalize(vec3(-uv * 0.35, 1.0));
+
+    vec2 mouseWorld = screenToWorld(uMouse, scale);
+    vec3 cursorLightPos = vec3(mouseWorld, 0.85);
+    vec3 surfPos = vec3(p, h * 0.25);
+    vec3 lightDir1 = normalize(cursorLightPos - surfPos);
+    vec3 lightDir2 = normalize(vec3(0.65, 0.85, 0.95));
+
+    float diff1 = max(dot(normal, lightDir1), 0.0);
+    float diff2 = max(dot(normal, lightDir2), 0.0);
+
+    vec3 half1 = normalize(lightDir1 + viewDir);
+    vec3 half2 = normalize(lightDir2 + viewDir);
+    float spec1 = pow(max(dot(normal, half1), 0.0), 48.0);
+    float spec2 = pow(max(dot(normal, half2), 0.0), 72.0);
+    float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
+
+    vec3 palAurora = cosPalette(
+        h * 1.15 + length(flowVec) * 0.45 + t * 0.04,
+        vec3(0.14, 0.18, 0.26),
+        vec3(0.24, 0.28, 0.34),
+        vec3(1.0, 1.0, 0.85),
+        vec3(0.55, 0.42, 0.22)
+    );
+    vec3 goldAccent = vec3(1.45, 1.08, 0.52);
+
+    vec3 palAbyss = cosPalette(
+        h * 1.3 + flowVec.x * 0.6 - t * 0.05,
+        vec3(0.05, 0.14, 0.24),
+        vec3(0.16, 0.34, 0.42),
+        vec3(1.0, 0.9, 1.1),
+        vec3(0.62, 0.28, 0.15)
+    );
+    vec3 bioAccent = mix(vec3(0.22, 1.35, 1.55), vec3(1.35, 0.35, 1.15), smoothstep(0.2, 0.8, flowVec.y));
+
+    vec3 palPearl = cosPalette(
+        h * 1.1 + flowVec.y * 0.5 + t * 0.03,
+        vec3(0.28, 0.24, 0.34),
+        vec3(0.32, 0.28, 0.36),
+        vec3(1.0, 1.0, 1.0),
+        vec3(0.08, 0.24, 0.45)
+    );
+    vec3 pearlAccent = vec3(1.45, 1.25, 1.38);
+
+    vec3 baseSilk = palAurora * uModeWeights.x + palAbyss * uModeWeights.y + palPearl * uModeWeights.z;
+    vec3 silkHighlight = goldAccent * uModeWeights.x + bioAccent * uModeWeights.y + pearlAccent * uModeWeights.z;
+
+    float foldAO = smoothstep(0.12, 0.88, h);
+    vec3 color = baseSilk * (0.38 + 0.85 * foldAO);
+
+    color += baseSilk * diff2 * 0.55;
+    color += silkHighlight * (spec2 * 0.85 + fresnel * 0.32 * foldAO);
+
+    color += silkHighlight * ridge * 0.95;
+
+    if (uShockTime >= 0.0 && uShockTime < 5.0) {
+        vec2 shockWorld = screenToWorld(uShockOrigin, scale);
+        float waveR = uShockTime * 1.45;
+        float distM = length(p - shockWorld);
+        float shockGlow = exp(-pow((distM - waveR) * 4.2, 2.0)) * exp(-uShockTime * 0.75);
+        color += silkHighlight * shockGlow * (1.2 + ridge * 1.5);
+    }
+
+    if (any(isnan(color)) || any(isinf(color))) {
+        color = vec3(0.05, 0.08, 0.14);
+    }
+
+    vec3 x = max(color, vec3(0.0));
+    vec3 mapped = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    mapped = pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2));
+
+    float dither = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
+    mapped += dither;
+
+    fragColor = vec4(mapped, 1.0);
+}
+</script>
+  
+  <script src="./script.js"></script>
+
+  <!--Bouton fullscreen-->
+    <script>
+        (function() {
+            const expandIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+            const compressIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>`;
+
+            function createButton() {
+                const fullscreenBtn = document.createElement('button');
+                fullscreenBtn.setAttribute('aria-label', 'Fullscreen');
+
+                Object.assign(fullscreenBtn.style, {
+                    all: 'unset',
+                    position: 'fixed',
+                    bottom: '20px',
+                    right: '20px',
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '50%',
+                    background: 'rgba(0, 0, 0, 0.6)',
+                    backdropFilter: 'blur(10px)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    color: 'white',
+                    cursor: 'pointer',
+                    zIndex: '1000',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.3s ease'
+                });
+
+                fullscreenBtn.innerHTML = expandIcon;
+
+                fullscreenBtn.addEventListener('mouseenter', () => {
+                    fullscreenBtn.style.background = 'rgba(0, 0, 0, 0.2)';
+                });
+
+                fullscreenBtn.addEventListener('mouseleave', () => {
+                    fullscreenBtn.style.background = 'rgba(0, 0, 0, 0.6)';
+                });
+
+                function toggleFullscreen() {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen()
+                            .then(() => updateIcon(true, fullscreenBtn))
+                            .catch(err => console.error(`Fullscreen error: ${err.message}`));
+                    } else {
+                        document.exitFullscreen()
+                            .then(() => updateIcon(false, fullscreenBtn))
+                            .catch(err => console.error(`Exit fullscreen error: ${err.message}`));
+                    }
+                }
+
+                fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+                document.addEventListener('fullscreenchange', () => {
+                    updateIcon(!!document.fullscreenElement, fullscreenBtn);
+                });
+
+                document.body.appendChild(fullscreenBtn);
+            }
+
+            function updateIcon(isFullscreen, btn) {
+                btn.innerHTML = isFullscreen ? compressIcon : expandIcon;
+                btn.setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Fullscreen');
+            }
+
+            createButton();
+        })();
+    </script>
+  
+</body>
+
+</html>

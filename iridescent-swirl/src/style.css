@@ -1,0 +1,205 @@
+:root {
+    --bg-void: #030509;
+    --glass-bg: rgba(9, 13, 22, 0.64);
+    --glass-border: rgba(196, 181, 253, 0.18);
+    --glass-highlight: rgba(167, 243, 208, 0.42);
+    --text-primary: #f8fafc;
+    --text-secondary: #f0f3f7;
+    --accent-prism: #a78bfa;
+    --accent-cyan: #22d3ee
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: none
+}
+
+#glCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    cursor: pointer
+}
+
+#glCanvas:active {
+    cursor: grabbing
+}
+
+#glCanvas.shock-locked {
+    cursor: wait
+}
+
+.vignette-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(circle at center, transparent 62%, rgb(2 4 9 / .74) 100%)
+}
+
+.hud-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    transition: opacity 0.45s cubic-bezier(.22, 1, .36, 1), transform 0.45s cubic-bezier(.22, 1, .36, 1)
+}
+
+.hud-layer.hidden {
+    opacity: 0;
+    transform: scale(1.015)
+}
+
+.hud-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .65rem;
+    width: 100%;
+    max-width: 480px
+}
+
+.title-card {
+    pointer-events: auto;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: .9rem 1.25rem;
+    box-shadow: 0 18px 40px -15px rgb(0 0 0 / .8);
+    width: 100%
+}
+
+.title-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .3rem
+}
+
+.title-eyebrow-left {
+    display: flex;
+    align-items: center;
+    gap: .5rem
+}
+
+.main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.05rem, 1.2vw, 1.32rem);
+    font-weight: 600;
+    letter-spacing: .04em;
+    background: linear-gradient(120deg, #f0f9ff 0%, #c4b5fd 45%, #6ee7b7 75%, #fde047 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: #fff0;
+    line-height: 1.25
+}
+
+.subtitle,
+.subtitle-1 {
+    font-size: .9rem;
+    color: var(--text-secondary);
+    margin-top: .25rem;
+    line-height: 1.4
+}
+
+.subtitle-1 {
+    padding-left: 10px;
+    color: gold
+}
+
+.telemetry-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .65rem;
+    color: var(--text-secondary);
+    background: rgb(5 9 16 / .68);
+    border: 1px solid rgb(255 255 255 / .08);
+    padding: .25rem .5rem;
+    border-radius: 999px
+}
+
+#fallbackMessage {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgb(3 5 9 / .94);
+    padding: 2rem;
+    text-align: center
+}
+
+.fallback-box {
+    max-width: 560px;
+    background: rgb(15 23 42 / .92);
+    border: 1px solid rgb(248 113 113 / .38);
+    border-radius: 20px;
+    padding: 1.75rem;
+    box-shadow: 0 25px 60px rgb(0 0 0 / .85)
+}
+
+.fallback-box h2 {
+    font-family: 'Cinzel', serif;
+    color: #fca5a5;
+    margin-bottom: .65rem;
+    font-size: 1.2rem
+}
+
+.fallback-box p {
+    color: #cbd5e1;
+    font-size: .86rem;
+    line-height: 1.55;
+    margin-bottom: .85rem
+}
+
+#fallbackLog {
+    display: none;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .74rem;
+    color: #fca5a5;
+    background: rgb(0 0 0 / .4);
+    padding: .75rem;
+    border-radius: 10px;
+    overflow-x: auto
+}
+
+@media (max-width:640px) {
+    .hud-top {
+        max-width: 100%
+    }
+
+    .title-card {
+        padding: .75rem 1rem
+    }
+
+  .telemetry-pill {width: 70px}
+}

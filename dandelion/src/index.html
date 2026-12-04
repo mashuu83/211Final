@@ -1,0 +1,140 @@
+<!doctype html>
+<!--!
+  Dandelion
+  Copyright (c) 2026 Cliff Pyles
+  Released under the MIT License: https://opensource.org/license/mit
+  Original: https://codepen.io/editor/cliffpyles/pen/01a21e9d-6378-701a-94e8-4b1d03220c34
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="author" content="Cliff Pyles" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&display=swap"
+    />
+    <link rel="stylesheet" href="./app/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://esm.sh/three@0.187.0",
+          "three/": "https://esm.sh/three@0.187.0/"
+        }
+      }
+    </script>
+  </head>
+  <body class="pixelated">
+    <main id="app" class="stage">
+      <canvas class="stage-canvas" tabindex="0" role="img"></canvas>
+      <div class="stage-vignette"></div>
+      <p
+        class="breath-note"
+        id="breath-note"
+        aria-live="polite"
+        data-state="hidden"
+        data-icon="wind"
+        data-side="right"
+      >
+        <svg
+          class="breath-note-icon"
+          data-name="wind"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 256 256"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M182,184a30,30,0,0,1-30,30c-12.9,0-25.36-8.38-29.63-19.92a6,6,0,0,1,11.26-4.16C136.13,196.69,144.2,202,152,202a18,18,0,0,0,0-36H40a6,6,0,0,1,0-12H152A30,30,0,0,1,182,184ZM150,72a30,30,0,0,0-30-30c-12.9,0-25.36,8.38-29.63,19.92a6,6,0,1,0,11.26,4.16C104.13,59.31,112.2,54,120,54a18,18,0,0,1,0,36H24a6,6,0,0,0,0,12h96A30,30,0,0,0,150,72Zm58,2c-12.9,0-25.36,8.38-29.63,19.92a6,6,0,1,0,11.26,4.16C192.13,91.31,200.2,86,208,86a18,18,0,0,1,0,36H32a6,6,0,0,0,0,12H208a30,30,0,0,0,0-60Z"
+          />
+        </svg>
+        <svg
+          class="breath-note-icon"
+          data-name="clock"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 256 256"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H128a6,6,0,0,1-6-6V72a6,6,0,0,1,12,0v50h50A6,6,0,0,1,190,128Z"
+          />
+        </svg>
+        <span class="breath-note-text"></span>
+      </p>
+      <div class="breath" hidden>
+        <button
+          class="breath-press"
+          type="button"
+          aria-describedby="breath-note"
+        >
+          <svg
+            class="breath-press-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M58,76a58,58,0,0,1,116,0,6,6,0,0,1-12,0,46,46,0,0,0-92,0,6,6,0,0,1-12,0Zm138,46a25.87,25.87,0,0,0-14.59,4.49A26,26,0,0,0,142,110.1V76a26,26,0,0,0-52,0v87l-7.53-12.1a26,26,0,0,0-45,26.13l29.32,50A6,6,0,0,0,77.16,221L47.87,171a14,14,0,0,1,24.25-14,1,1,0,0,0,.1.17l18.68,30A6,6,0,0,0,102,184V76a14,14,0,0,1,28,0v68a6,6,0,0,0,12,0V132a14,14,0,0,1,28,0v20a6,6,0,0,0,12,0v-4a14,14,0,0,1,28,0v36c0,22.13-7.3,37.18-7.37,37.32a6,6,0,0,0,2.69,8A5.83,5.83,0,0,0,208,230a6,6,0,0,0,5.38-3.32c.35-.7,8.63-17.55,8.63-42.68V148A26,26,0,0,0,196,122Z"
+            />
+          </svg>
+        </button>
+        <button class="regrow" type="button" hidden>
+          <svg
+            class="regrow-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M245.63,48A6,6,0,0,0,240,42.37c-51-3-91.88,12.42-109.35,41.26-11.63,19.21-11.38,42.68.53,65a69.42,69.42,0,0,0-15.48,30.59L95.9,159.41c8.15-16.1,8.1-32.95-.32-46.85C82.77,91.41,53,80.07,15.9,82.27a6,6,0,0,0-5.63,5.64C8.09,125,19.41,154.77,40.56,167.58A43.75,43.75,0,0,0,63.44,174a53.17,53.17,0,0,0,24-6L114,194.48V224a6,6,0,0,0,12,0V194.51A57.55,57.55,0,0,1,139.76,157c11.21,5.93,22.72,8.91,33.82,8.91a58.9,58.9,0,0,0,30.79-8.57C233.21,139.89,248.63,99,245.63,48ZM46.78,157.31C30.47,147.44,21.39,124,22,94c30-.65,53.41,8.44,63.28,24.75,5.68,9.37,6.16,20.38,1.54,31.59L60.24,123.75a6,6,0,0,0-8.49,8.49l26.62,26.61C67.16,163.47,56.15,163,46.78,157.31Zm151.38-10.22c-14.74,8.92-32.14,9.18-49.67.9l55.76-55.75a6,6,0,0,0-8.49-8.49L140,139.51c-8.28-17.53-8-34.93.9-49.66,14.52-24,49.06-37.18,93-35.75C235.33,98,222.14,132.56,198.16,147.09Z"
+            />
+          </svg>
+          <span class="regrow-text"></span>
+        </button>
+      </div>
+      <p class="live-description visually-hidden" aria-live="polite"></p>
+      <p id="startup-status" class="startup-status" role="status"></p>
+    </main>
+    <script>
+      const showStartupError = (message) => {
+        const status = document.getElementById("startup-status");
+        if (status) {
+          status.textContent = message;
+          status.dataset.state = "error";
+        }
+      };
+      window.addEventListener(
+        "error",
+        (event) => {
+          const target = event.target;
+          if (target instanceof HTMLScriptElement) {
+            showStartupError("A script failed to load: " + target.src);
+          } else if (event.message) {
+            showStartupError(event.message);
+          }
+        },
+        true
+      );
+    </script>
+    <script type="module" src="./app/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://assets.commonletter.com/codepen.css"
+      media="print"
+      referrerpolicy="no-referrer-when-downgrade"
+    />
+  </body>
+</html>

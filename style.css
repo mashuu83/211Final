@@ -23,6 +23,18 @@
     background-repeat: repeat;
 }
 
+.demoscene2-page {
+    background-image: url("assets/bg/bgtile2.png");
+}
+
+.demoscene3-page {
+    background-image: url("assets/bg/bgtile3.png");
+}
+
+.demoscene4-page {
+    background-image: url("assets/bg/bgtile4.png");
+}
+
 .webcrawling-page {
     background-image: url("assets/bg/bgtile6.png");
     background-repeat: repeat;

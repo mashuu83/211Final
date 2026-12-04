@@ -1,0 +1,12 @@
+{
+  "name": "dandelion",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "three": "0.187.0",
+    "@types/three": "0.187.0"
+  }
+}
