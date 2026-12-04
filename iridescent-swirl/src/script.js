@@ -121,7 +121,7 @@ function initQuantumClockworkApp() {
         activeMode: 0,
         modeWeights: [1.0, 0.0, 0.0],
         targetModeWeights: [1.0, 0.0, 0.0],
-        hudVisible: !0,
+        hudVisible: !1,
         shockOriginX: 0.0,
         shockOriginY: 0.0,
         pendingShockX: 0.0,
@@ -133,7 +133,7 @@ function initQuantumClockworkApp() {
     };
     const CLICK_MAX_DURATION_MS = 300;
     const CLICK_MAX_TOTAL_MOVE_FACTOR = 2;
-    const renderScale = 0.55;
+    const renderScale = 0.25;
 
     function resizeCanvas() {
         const w = Math.max(1, Math.floor((window.innerWidth || document.documentElement.clientWidth || 800) * renderScale));
