@@ -15,7 +15,7 @@ Copyright (c) 2026 Kevin Levron (https://codepen.io/editor/soju22/pen/01a1e10b-d
 Images in hopescroll experience are Copyright (c) Patrick Moskwa, 2026:
 https://patrickmoswa.com Used with permission.
 
-Hopepage images from GifCities:
+Hopepage images and webcrawling GIF's from GifCities:
 https://gifcities.org
 
 Stamp Collection images from the 88x31 Archive:

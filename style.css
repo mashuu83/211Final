@@ -44,6 +44,58 @@ html:has(.hopescroll-page) {
 .webcrawling-page {
     background-image: url("assets/bg/bgtile6.png");
     background-repeat: repeat;
+    scrollbar-width: none;
+}
+
+.webcrawling-page::-webkit-scrollbar {
+    display: none;
+}
+
+.cowboy-content {
+    width: min(100%, 360px, calc(40vw + 100px));
+    max-width: 360px;
+}
+
+.cowboy-intro,
+.cowboy-stop {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 220vh;
+    flex-direction: column;
+    align-items: center;
+}
+
+.cowboy-intro {
+    padding-top: 24px;
+}
+
+.cowboy-prompt,
+.cowboy-ending,
+.cowboy-stop figcaption {
+    color: #ffff00;
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.cowboy-stop figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+}
+
+.cowboy-stop img {
+    display: block;
+    width: min(40vw, 260px);
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.cowboy-stop figcaption {
+    text-align: center;
 }
 
 .home-content,
