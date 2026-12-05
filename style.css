@@ -11,6 +11,12 @@
 .hopescroll-page {
     background-image: url("assets/bg/bgtile3.png");
     background-repeat: repeat;
+    height: 100vh;
+    overflow: hidden;
+}
+
+html:has(.hopescroll-page) {
+    overflow: hidden;
 }
 
 .webring-page {
@@ -140,6 +146,40 @@
     min-height: 420px;
     border: 2px ridge #d6d6d6;
     background: #252525;
+}
+
+.hopescroll-page .retro-page-content {
+    margin: 8px auto;
+    padding: 8px 20px;
+}
+
+.hopescroll-page .retro-page-content h1 {
+    margin: 8px 0;
+}
+
+.pixel-art-frame {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 600px, 62vh);
+    aspect-ratio: 1;
+    margin: 8px auto;
+    overflow: hidden;
+    border: 2px ridge #d6d6d6;
+    background: #000;
+}
+
+.pixel-loading-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    transition: opacity 0.35s ease;
+}
+
+.pixel-loading-canvas.is-hidden {
+    opacity: 0;
 }
 
 .collection-intro {
