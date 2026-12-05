@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "three": "^0.187.0",
+    "tweakpane": "^4.0.5"
+  }
+}
