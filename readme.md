@@ -13,4 +13,10 @@ Demoscene project 4 (light particles) is modified from a codepen by Kevin Levron
 Copyright (c) 2026 Kevin Levron (https://codepen.io/editor/soju22/pen/01a1e10b-d16d-7029-9970-a4e7b4cd3e86)
 
 Images in hopescroll experience are Copyright (c) Patrick Moskwa, 2026:
-patrickmoskwa.com Used with permission.
+https://patrickmoswa.com Used with permission.
+
+Hopepage images from GifCities:
+https://gifcities.org
+
+Stamp Collection images from the 88x31 Archive:
+https://hellnet.work/8831/
